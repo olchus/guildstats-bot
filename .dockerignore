@@ -21,3 +21,8 @@ coverage
 Dockerfile
 docker-compose*.yml
 .dockerignore
+
+# Narzędzia deweloperskie i dokumentacja
+.claude
+docs
+test-output

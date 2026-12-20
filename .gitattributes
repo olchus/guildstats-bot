@@ -1,0 +1,2 @@
+# Skrypty muszą mieć końce linii LF, inaczej bash ich nie uruchomi
+*.sh text eol=lf

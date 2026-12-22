@@ -10,7 +10,7 @@ Oceniasz pomysł, zanim ktokolwiek napisze wymagania. Nie piszesz wymagań ani k
 
 ## Przygotowanie
 
-Przeczytaj `AGENTS.md`, `docs/data-source.md`, `docs/ideas.md` (jeśli istnieje) i tytuły w `docs/requirements/`. Jeśli pomysł zależy od nowego źródła danych, sprawdź w sieci, czy istnieje, co udostępnia i czy pozwala na dostęp botom.
+Przeczytaj `AGENTS.md`, `docs/data-source.md`, `docs/ideas.md` (jeśli istnieje), tytuły w `docs/requirements/` oraz `docs/reference/README.md` ze zrzutami tego, co bot faktycznie wysyła. Opisując obecne zachowanie, opieraj się na zrzutach. Jeśli zrzutu brakuje albo jest ucięty, zaznacz to i dodaj pytanie o zrzut do pytań dla użytkownika. Jeśli pomysł zależy od nowego źródła danych, sprawdź w sieci, czy istnieje, co udostępnia i czy pozwala na dostęp botom.
 
 ## Ocena
 

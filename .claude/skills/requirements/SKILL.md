@@ -18,13 +18,16 @@ Przeczytaj tylko to, czego dotyczy zakres:
 2. Istniejące wymagania w `docs/requirements/`.
 3. Kod w `src/`: komendy, crony, pobieranie danych, render, konfiguracja.
 4. Ślady po wymaganiach: wyszukaj ich ID (np. `GS-01`) w testach i w historii gita.
+5. Faktyczny wynik działania: `docs/reference/README.md` i zrzuty wiadomości. Kod mówi, co bot może pokazać, a zrzut, co faktycznie pokazywał.
+
+Jeśli zakres dotyczy wiadomości, a w `docs/reference/` nie ma jej aktualnego zrzutu albo zrzut nie odpowiada na pytanie (np. jest ucięty), poproś użytkownika o zrzut ostatniej takiej wiadomości z Discorda. Nie zgaduj z kodu, co było widać. Otrzymany zrzut zapisz w `docs/reference/` i dopisz do README, co z niego wynika.
 
 ## 2. Notatka przed pisaniem
 
 Pokaż użytkownikowi krótko i poczekaj na korektę:
 
 - **Co istnieje**, ze ścieżkami plików. Bez dowodu oznacz `[niezweryfikowane]`.
-- **Rozbieżności** między kodem a dokumentacją.
+- **Rozbieżności** między kodem, dokumentacją i zrzutami z `docs/reference/`. Gdy kod obsługuje coś, czego nie widać na zrzucie (np. wiersz Total), napisz to wprost.
 - **Proponowany podział** na wymagania, po jednym zdaniu na każde.
 - **Pytania**, bez których nie da się pisać. Do każdego podaj rekomendowaną odpowiedź. Najwyżej trzy, resztę zapisz jako założenia.
 

@@ -8,6 +8,7 @@ Założenia, stack, komendy i sposób współpracy są w zaimportowanym wyżej `
 
 - Skąd są dane i co o tym źródle wiadomo: `docs/data-source.md`. Przeczytaj przed pracą nad pobieraniem danych.
 - Wdrożenie i serwery: `docs/deployment.md`.
+- Jak wiadomości bota wyglądają w działaniu: `docs/reference/` (zrzuty z Discorda z opisem). Przy rozbieżności z kodem wygrywa zrzut.
 - Wymagania, po jednym pliku: `docs/requirements/` (powstanie z pierwszym wymaganiem).
 - Pomysły odłożone i odrzucone, z powodem: `docs/ideas.md` (powstanie przy pierwszym takim pomyśle).
 - Sekcje "Do rozstrzygnięcia" w `docs/`: nie rozstrzygaj ich po cichu, tylko zaproponuj opcję i zapytaj.

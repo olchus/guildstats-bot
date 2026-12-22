@@ -269,6 +269,11 @@ function applyDecorations(entries, mode) {
 
 async function buildRows({ sourceUrl, mode = "daily" } = {}) {
   const entries = await fetchGuildStatsData({ sourceUrl });
+  return buildRowsFromEntries(entries, mode);
+}
+
+// Zamienia wpisy na wiersze tabeli: filtr, sortowanie, medale, formatowanie. Bez sieci.
+function buildRowsFromEntries(entries, mode = "daily") {
   const filtered = entries.filter((entry) => entry.isTotal || (entry.expDaily !== null && entry.expDaily !== 0));
   const sorted = [...filtered].sort(compareForMode(mode));
   const decorated = applyDecorations(sorted, mode);
@@ -297,6 +302,7 @@ module.exports = {
   buildRows,
   fetchGuildStatsData,
   __testing: {
+    buildRowsFromEntries,
     buildGuildTabUrl,
     formatSignedNumber,
     parseTimeonlineTableHtml,

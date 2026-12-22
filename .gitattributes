@@ -1,2 +1,5 @@
 # Skrypty muszą mieć końce linii LF, inaczej bash ich nie uruchomi
 *.sh text eol=lf
+
+# Wzorce testów porównywane co do znaku
+__tests__/fixtures/** text eol=lf

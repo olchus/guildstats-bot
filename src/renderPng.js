@@ -135,4 +135,4 @@ async function renderPng({
   }
 }
 
-module.exports = { renderPng };
+module.exports = { renderPng, __testing: { buildHtml } };

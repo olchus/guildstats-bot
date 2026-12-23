@@ -1,6 +1,6 @@
 # GS-02: Pobranie stanu exp gildii z TibiaData
 
-**Status:** Zaakceptowane
+**Status:** Sprawdzone E2E
 
 ## Po co
 
@@ -23,11 +23,18 @@ Nowy moduł (np. `src/tibiadata.js`) zwraca stan gildii w jednej chwili, tzw. sn
 1. Pobiera `https://api.tibiadata.com/v4/guild/bambiki`. Każdy członek daje `name`, `level`, `vocation`.
 2. Przypisuje profesję do kategorii highscores po słowie w nazwie: Knight → `knights`, Paladin → `paladins`, Sorcerer → `sorcerers`, Druid → `druids`, Monk → `monks`. Np. „Elite Knight” i „Knight” to `knights`. Członek bez profesji (np. „None”) dostaje `exp: null`, bez zapytań.
 3. Dla każdej kategorii, w której są członkowie gildii, pobiera kolejne strony `https://dev.tibiadata.com/v4/highscores/Bona/experience/<kategoria>/<strona>`, zaczynając od 1.
-4. Kończy pobieranie kategorii, gdy znajdzie wszystkich jej członków, gdy najniższy poziom na stronie jest niższy niż najniższy poziom członka tej kategorii albo po ostatniej stronie (`total_pages`, dziś 20).
+4. Kończy pobieranie kategorii, gdy znajdzie wszystkich jej członków, gdy najniższy poziom na stronie jest niższy o więcej niż 1 od najniższego poziomu jeszcze nieznalezionego członka tej kategorii (margines na różny cache listy gildii i rankingu, decyzja właściciela 2026-12-23) albo po ostatniej stronie (`total_pages`, dziś 20).
 5. `exp` członka to `value` z wiersza highscores o tym samym nicku. Porównanie nicków bez rozróżniania wielkości liter. Brak w rankingu daje `exp: null`, a nie 0.
 6. Odstęp między zapytaniami do `dev.tibiadata.com` wynosi co najmniej 1100 ms. Jeśli nagłówek `x-ratelimit-remaining-hour` spadnie do 0, moduł przerywa z błędem zamiast czekać.
 7. Każde zapytanie: timeout 25 s, najwyżej 3 próby. Błąd ma etykietę i adres, np. `[tibiadata] highscores knights page 3 failed with HTTP 429`.
 8. Odpowiedź bez oczekiwanych pól (`guild.members`, `highscores.highscore_list`) daje czytelny błąd, a nie pusty snapshot.
+
+Dopisane po recenzji kodu i audycie bezpieczeństwa (2026-12-23):
+
+9. Najwyżej 20 stron na kategorię, niezależnie od `total_pages` z odpowiedzi.
+10. HTTP 429 nie jest ponawiane: pobieranie kończy się od razu błędem o limicie.
+11. Czytelny błąd zamiast cichej, błędnej tabeli, gdy: gildia nie ma członków, członek nie ma nicku albo liczbowego poziomu, w rankingu brakuje `total_pages`, wiersz rankingu nie ma liczbowego `level`, a szukany członek nie ma liczbowego `value`.
+12. Ewentualny klucz do API idzie w nagłówku, nigdy w adresie, bo adres trafia do komunikatów błędów.
 
 Zapytania wysyłają nagłówek `User-Agent` identyfikujący bota (np. `guildstats-bot (+https://github.com/olchus/guildstats-bot)`), a nie udający przeglądarkę.
 
@@ -51,7 +58,7 @@ Zapytania wysyłają nagłówek `User-Agent` identyfikujący bota (np. `guildsta
 ## Przypadki brzegowe
 
 - Członek zmienił nick lub odszedł z gildii między zapytaniami: liczy się lista z `guild/bambiki`.
-- Remis poziomów na granicy strony: warunek z punktu 4 to „niższy”, a nie „niższy lub równy”.
+- Remis poziomów na granicy strony: członek z lvl 300 jest szukany dalej, dopóki na stronie są osoby z lvl 299 lub wyższym.
 - TibiaData nie działa: błąd trafia do logu crona albo na kanał przy komendzie (jak dziś).
 
 ## Poza zakresem

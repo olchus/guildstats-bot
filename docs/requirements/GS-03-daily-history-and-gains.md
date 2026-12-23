@@ -1,6 +1,6 @@
 # GS-03: Historia dziennych stanów i liczenie przyrostów
 
-**Status:** Sprawdzone E2E
+**Status:** Potwierdzone na Discordzie (2026-12-23)
 
 ## Po co
 

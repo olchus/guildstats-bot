@@ -1,6 +1,6 @@
 # GS-02: Pobranie stanu exp gildii z TibiaData
 
-**Status:** Sprawdzone E2E
+**Status:** Potwierdzone na Discordzie (2026-12-23)
 
 ## Po co
 

@@ -1,6 +1,6 @@
 # GS-01: Test wzorcowy wyglądu tabeli
 
-**Status:** Sprawdzone E2E
+**Status:** Potwierdzone na Discordzie (2026-12-23)
 
 ## Po co
 

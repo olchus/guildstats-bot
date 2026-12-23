@@ -1,6 +1,6 @@
 # GS-05: Pobieranie danych z kanału tylko dla właściciela
 
-**Status:** Wdrożone
+**Status:** Potwierdzone na Discordzie (2026-12-23)
 
 ## Po co
 

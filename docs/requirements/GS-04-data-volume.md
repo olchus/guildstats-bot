@@ -1,6 +1,6 @@
 # GS-04: Trwały katalog na dane w Dockerze
 
-**Status:** Sprawdzone E2E
+**Status:** Potwierdzone na Discordzie (2026-12-23)
 
 ## Po co
 

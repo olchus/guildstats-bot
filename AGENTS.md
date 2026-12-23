@@ -9,8 +9,8 @@ Bot na Discorda dla gildii Bambiki (Tibia, świat Bona). Pobiera z TibiaData do�
 | cron `CRON_SCHEDULE` | tabela dzienna ze świeżych danych |
 | cron `CRON_SCHEDULE_MONTHLY` | podsumowanie miesiąca |
 | `!tabela` | tabela dzienna, może być z cache |
-| `!tabela force` | tabela dzienna ze świeżych danych |
-| `!monthly` | podsumowanie miesiąca |
+| `!tabela force` | tabela dzienna; pobiera dane tylko dla właściciela (`ALERT_USER_ID`), innym działa jak `!tabela` |
+| `!monthly` | podsumowanie miesiąca; pobiera dane tylko dla właściciela, innym z zapisanych danych |
 
 ## Stack
 
@@ -31,6 +31,7 @@ Praca lokalna: Windows, VS Code.
 - `src/snapshotService.js`: kiedy pobierać, a kiedy użyć historii; jedno pobranie naraz, przerwa po błędzie
 - `src/history.js`: `history.json` w `DATA_DIR` i liczenie przyrostów
 - `src/guildstats.js`: filtr, sortowanie, medale i formatowanie wierszy tabeli
+- `src/commands.js`: rozpoznawanie komend i kto może pobierać dane (GS-05)
 - `src/notices.js`: krótkie komunikaty o błędach i opcje wiadomości (wzmianki)
 - `src/renderPng.js`, `src/table.css`: HTML i zrzut do PNG
 - `src/cache.js`: ostatni PNG w pamięci, ważny dla tego samego snapshotu

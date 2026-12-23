@@ -8,6 +8,7 @@ const TRIGGERS = {
   tabela: { policy: "never", command: true },
   tabelaForce: { policy: "ifMissing", command: true },
   monthly: { policy: "ifMissing", command: true },
+  monthlyCached: { policy: "never", command: true }, // !monthly od kogoś innego niż właściciel (GS-05)
 };
 
 // Po nieudanym pobraniu komendy czekają tyle, zanim spróbują znowu. Cron nie czeka.

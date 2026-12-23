@@ -45,6 +45,7 @@ describe("GS-03 wyzwalacze", () => {
       tabela: { policy: "never", command: true },
       tabelaForce: { policy: "ifMissing", command: true },
       monthly: { policy: "ifMissing", command: true },
+      monthlyCached: { policy: "never", command: true },
     });
   });
 

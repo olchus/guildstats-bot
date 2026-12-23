@@ -161,6 +161,28 @@ describe("GS-03 wysyłka tabeli", () => {
     expect(channel.send).toHaveBeenCalledTimes(5);
   });
 
+  test("GS-05 K5: monthlyCached nie pobiera i wysyła tabelę miesięczną z najnowszego dnia", async () => {
+    seedYesterday();
+    const fetchSnapshot = fetchToday();
+
+    await run("monthlyCached", fetchSnapshot);
+
+    expect(fetchSnapshot).not.toHaveBeenCalled();
+    expect(render.mock.calls[0][0].rows[0]).toEqual(["Nick", "Lvl", "Exp 30 days"]);
+    expect(channel.send.mock.calls[0][0].content).toBe(
+      "Miesięczne podsumowanie XP - 2026-12-22 13:00:00 (Europe/Warsaw)"
+    );
+  });
+
+  test("GS-05 K5: monthlyCached przy pustej historii wysyła komunikat o braku danych", async () => {
+    const fetchSnapshot = fetchToday();
+
+    await run("monthlyCached", fetchSnapshot);
+
+    expect(fetchSnapshot).not.toHaveBeenCalled();
+    expect(channel.send.mock.calls[0][0].content).toBe(EMPTY_HISTORY_MESSAGE);
+  });
+
   test("GS-03: błąd wysyłki komunikatu o błędzie nie wychodzi poza runTableJob", async () => {
     channel.send.mockRejectedValue(new Error("Discord down"));
     await expect(run("dailyCron", jest.fn().mockRejectedValue(new Error("x")))).resolves.toBeUndefined();

@@ -2,6 +2,7 @@ const fs = require("fs");
 const { Client, GatewayIntentBits } = require("discord.js");
 const cron = require("node-cron");
 
+const { resolveCommand } = require("./commands");
 const { config } = require("./config");
 const { messageOptions } = require("./notices");
 const { runTableJob } = require("./tableJobs");
@@ -43,20 +44,9 @@ client.once("ready", () => {
 client.on("messageCreate", async (msg) => {
   if (msg.author.bot) return;
 
-  const content = (msg.content || "").trim().toLowerCase();
-  let trigger = null;
-  let notice = null;
-
-  if (content.startsWith("!tabela")) {
-    const force = content.includes("force");
-    trigger = force ? "tabelaForce" : "tabela";
-    notice = force ? "Pobieram \u015bwie\u017ce dane..." : "Pobieram dane...";
-  } else if (content.startsWith("!monthly")) {
-    trigger = "monthly";
-    notice = "Pobieram miesi\u0119czne dane...";
-  }
-
-  if (!trigger) return;
+  const command = resolveCommand({ content: msg.content, authorId: msg.author.id, ownerId: config.alertUserId });
+  if (!command) return;
+  const { trigger, notice } = command;
 
   try {
     await msg.channel.send(messageOptions({ content: notice }));

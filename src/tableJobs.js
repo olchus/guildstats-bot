@@ -19,6 +19,7 @@ const JOBS = {
   tabela: { mode: "daily", errorContext: "command", useCache: true },
   tabelaForce: { mode: "daily", errorContext: "command", useCache: true },
   monthly: { mode: "monthly", errorContext: "command", useCache: false },
+  monthlyCached: { mode: "monthly", errorContext: "command", useCache: false },
 };
 
 // Jeden Chromium naraz (serwer ma mało pamięci), a ten sam obrazek renderuje się raz.

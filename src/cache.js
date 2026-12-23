@@ -1,28 +1,27 @@
-const cache = {
-  fetchedAt: null, // Date
-  pngBuffer: null, // Buffer
-};
+// GS-03: ostatni PNG w pamięci, osobno dla tabeli dziennej i miesięcznej.
+// Ważny tylko dla tego samego snapshotu (fetchedAt).
+const slots = new Map(); // mode -> { pngBuffer, fetchedAt, createdAt }
 
-function isValid(ttlMin) {
-  if (!cache.fetchedAt || !cache.pngBuffer) return false;
-  const ageMs = Date.now() - cache.fetchedAt.getTime();
-  return ageMs < ttlMin * 60 * 1000;
+function set(pngBuffer, { fetchedAt, mode, createdAt = new Date() }) {
+  slots.set(mode, { pngBuffer, fetchedAt, createdAt });
 }
 
-function ageText() {
-  if (!cache.fetchedAt) return "";
-  const s = Math.floor((Date.now() - cache.fetchedAt.getTime()) / 1000);
+function find({ fetchedAt, mode }) {
+  const slot = slots.get(mode);
+  if (!slot || slot.fetchedAt !== fetchedAt) return null;
+  return { pngBuffer: slot.pngBuffer, createdAt: slot.createdAt };
+}
+
+function ageText(mode, now = new Date()) {
+  const slot = slots.get(mode);
+  if (!slot) return "";
+  const s = Math.floor((now.getTime() - slot.createdAt.getTime()) / 1000);
   if (s < 60) return `${s}s`;
   return `${Math.floor(s / 60)}m`;
 }
 
-function set(buffer, fetchedAt = new Date()) {
-  cache.pngBuffer = buffer;
-  cache.fetchedAt = fetchedAt;
+function clear() {
+  slots.clear();
 }
 
-function get() {
-  return { pngBuffer: cache.pngBuffer, fetchedAt: cache.fetchedAt };
-}
-
-module.exports = { isValid, ageText, set, get };
+module.exports = { set, find, ageText, clear };

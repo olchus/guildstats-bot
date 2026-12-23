@@ -22,10 +22,11 @@ COPY . .
 
 # Uruchamiaj jako użytkownik bez roota (bezpieczniej).
 # Obraz node:* ma gotowego użytkownika "node".
-RUN chown -R node:node /app
+RUN mkdir -p /app/data && chown -R node:node /app
 USER node
 
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \
+    DATA_DIR=/app/data \
     NODE_ENV=production
 
 CMD ["node", "src/index.js"]

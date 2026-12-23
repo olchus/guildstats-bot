@@ -1,6 +1,6 @@
 # GS-04: Trwały katalog na dane w Dockerze
 
-**Status:** Zaakceptowane
+**Status:** Sprawdzone E2E
 
 ## Po co
 
@@ -30,7 +30,7 @@ Historia stanów (GS-03) musi przetrwać restart kontenera. Watchtower restartuj
 
 ## Przypadki brzegowe
 
-- Homelab i GCP mają osobne wolumeny i osobne historie. Dopóki działają oba, oba pobierają dane, co podwaja zużycie limitu TibiaData (ok. 200 z 400/h podczas crona).
+- Homelab i GCP mają osobne wolumeny i osobne historie. Dopóki działają oba, oba pobierają dane, co podwaja zużycie limitu TibiaData. Decyzja właściciela (2026-12-23): po potwierdzeniu, że wersja na GCP działa, homelab jest wyłączany. `docs/deployment.md` zapisuje to jako krok wdrożenia.
 
 ## Poza zakresem
 

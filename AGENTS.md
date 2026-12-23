@@ -2,7 +2,7 @@
 
 ## Kontekst projektu
 
-Bot na Discorda dla gildii Bambiki (Tibia, świat Bona). Pobiera statystyki doświadczenia członków gildii, renderuje z nich tabelę PNG czytelną na telefonie i wysyła ją na kanał: codziennie, raz w miesiącu oraz na komendę.
+Bot na Discorda dla gildii Bambiki (Tibia, świat Bona). Pobiera z TibiaData doświadczenie członków gildii, liczy przyrosty z własnej historii, renderuje z nich tabelę PNG czytelną na telefonie i wysyła ją na kanał: codziennie, raz w miesiącu oraz na komendę.
 
 | Wyzwalacz | Co robi |
 |---|---|
@@ -24,11 +24,16 @@ Praca lokalna: Windows, VS Code.
 
 ## Układ repo
 
-- `src/index.js`: klient Discorda, crony, komendy. Samo wczytanie pliku loguje bota.
+- `src/index.js`: klient Discorda, crony, komendy (tylko podłączenie). Samo wczytanie pliku loguje bota.
 - `src/config.js`: konfiguracja ze zmiennych środowiskowych
-- `src/guildstats.js`: pobieranie, parsowanie, sortowanie i formatowanie danych
+- `src/tableJobs.js`: przygotowanie i wysyłka tabeli dla wyzwalacza, komunikaty o błędach
+- `src/tibiadata.js`: pobieranie stanu gildii z TibiaData (lista gildii + highscores per profesja), ogranicznik zapytań
+- `src/snapshotService.js`: kiedy pobierać, a kiedy użyć historii; jedno pobranie naraz, przerwa po błędzie
+- `src/history.js`: `history.json` w `DATA_DIR` i liczenie przyrostów
+- `src/guildstats.js`: filtr, sortowanie, medale i formatowanie wierszy tabeli
+- `src/notices.js`: krótkie komunikaty o błędach i opcje wiadomości (wzmianki)
 - `src/renderPng.js`, `src/table.css`: HTML i zrzut do PNG
-- `src/cache.js`: ostatni PNG w pamięci
+- `src/cache.js`: ostatni PNG w pamięci, ważny dla tego samego snapshotu
 - `__tests__/`: testy Jest, w tym `__tests__/e2e/` na testy całej ścieżki (powstanie z pierwszą funkcją)
 - `docs/`: dokumentacja i wymagania
 - `bot.js`: stara, jednoplikowa wersja. Nie jest uruchamiana, nie rozwijaj jej.

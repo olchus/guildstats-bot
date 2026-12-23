@@ -18,6 +18,8 @@ services:
     environment:
       - NODE_OPTIONS=--max-old-space-size=512    # limit sterty Node, zostawia RAM dla Chromium
     mem_limit: 850m                              # twardy bufor przed OOM na 1 GB
+    volumes:
+      - bot-data:/app/data                       # historia dziennych stanów (GS-04)
     labels:
       - "com.centurylinklabs.watchtower.enable=true"
 
@@ -27,3 +29,6 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     command: --label-enable --cleanup --interval 300   # co 5 min; --cleanup czyści stare obrazy
+
+volumes:
+  bot-data:

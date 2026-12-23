@@ -1,6 +1,6 @@
 # GS-03: Historia dziennych stanów i liczenie przyrostów
 
-**Status:** Zaakceptowane
+**Status:** Sprawdzone E2E
 
 ## Po co
 
@@ -41,7 +41,7 @@ Tabela nie ma wiersza Total, tak jak tabela z GuildStats (zrzuty w `docs/referen
 |---|---|---|
 | cron dzienny (13:00) | zawsze, nadpisuje dzisiejszy snapshot | dzienna z dzisiejszego snapshotu |
 | `!tabela` | nigdy | PNG z cache albo dzienna z najnowszego zapisanego snapshotu |
-| `!tabela force` | tylko gdy nie ma jeszcze dzisiejszego snapshotu | dzienna z dzisiejszego snapshotu, bez cache PNG |
+| `!tabela force` | tylko gdy nie ma jeszcze dzisiejszego snapshotu | dzienna z dzisiejszego snapshotu, z cache PNG, jeśli powstał z tego snapshotu |
 | cron miesięczny, `!monthly` | tylko gdy nie ma jeszcze dzisiejszego snapshotu | miesięczna z dzisiejszego snapshotu |
 
 - „Dane z:” w obrazku i w wiadomości to `fetchedAt` użytego snapshotu, a nie chwila renderu.
@@ -49,10 +49,36 @@ Tabela nie ma wiersza Total, tak jak tabela z GuildStats (zrzuty w `docs/referen
 - `!tabela` przy pustej historii odpowiada: `Brak zapisanych danych. Użyj !tabela force.`
 - Błąd pobierania przy komendzie trafia na kanał (jak dziś), a przy cronie do logu.
 
+### Ochrona limitu TibiaData (decyzja właściciela 2026-12-23, po audycie)
+
+- **Jedno pobranie naraz:** gdy pobieranie trwa, kolejne wyzwalacze (komendy i cron) czekają na jego wynik zamiast zaczynać własne.
+- **Wspólny ogranicznik:** odstęp 1100 ms między zapytaniami do `dev.tibiadata.com` obowiązuje także między kolejnymi pobraniami. Po wyczerpaniu limitu godzinowego (nagłówek = 0 albo HTTP 429) przez 60 min żadne pobranie nie wysyła zapytań do `dev.tibiadata.com` i od razu kończy się błędem o limicie.
+- **Przerwa po błędzie dla komend:** po nieudanym pobraniu przez 15 min komendy (`!tabela force`, `!monthly`) nie pobierają ponownie i odpowiadają: `Pobieranie danych z TibiaData nie udało się. Spróbuj ponownie za <N> min.` Cron tej przerwy nie przestrzega.
+- **Cache PNG:** obrazek z cache jest użyty, gdy powstał z tego samego snapshotu (to samo `fetchedAt`) i w tym samym trybie. Dotyczy `!tabela` i `!tabela force`. Zastępuje to cache czasowy, więc `CACHE_TTL_MIN` znika. Wiadomość z cache ma jak dziś dopisek `(cache <wiek>)`.
+
+Doprecyzowane po recenzji kodu i audycie (2026-12-23):
+
+- Cache PNG ma osobne miejsce dla tabeli dziennej i miesięcznej. Crony z niego nie korzystają, więc post z crona nigdy nie ma dopisku `(cache …)`.
+- Naraz działa najwyżej jeden render Chromium, a ten sam obrazek renderuje się raz, nawet przy kilku równoczesnych komendach (limit pamięci kontenera).
+- Przerwa 15 min liczy się od chwili błędu pobrania. Błąd zapisu `history.json` jej nie włącza.
+- W czasie 60-minutowej blokady bot nie pyta też o listę gildii.
+- `ALERT_USER_ID` musi mieć 17–20 cyfr. Inna wartość daje ostrzeżenie w logu przy starcie i brak wzmianki.
+- Zapis `history.json` robi `fsync` przed zmianą nazwy pliku.
+
+### Komunikaty o błędach (decyzja właściciela 2026-12-23)
+
+- Na kanał trafia krótki komunikat po polsku bez adresów URL. Pełny błąd z adresem idzie tylko do logu.
+- Błąd crona dziennego i miesięcznego też trafia na kanał (dziś tylko do logu).
+- Komunikat zaczyna się od wzmianki właściciela (`<@ALERT_USER_ID>`), jeśli zmienna `ALERT_USER_ID` (liczbowe ID użytkownika Discorda) jest ustawiona. Bez niej komunikat jest bez wzmianki.
+- Treść: `<wzmianka> <co się nie udało>: <powód>. Szczegóły w logu.`
+  - Co się nie udało: cron dzienny „Nie udało się wysłać dziennej tabeli”, cron miesięczny „Nie udało się wysłać podsumowania miesiąca”, komenda „Nie udało się przygotować tabeli”.
+  - Powód: błąd TibiaData z kodem HTTP „brak danych z TibiaData (HTTP `kod`)”, błąd o wyczerpanym limicie „wyczerpany limit zapytań TibiaData”, inny błąd TibiaData „brak danych z TibiaData”, błąd pliku historii „błąd pliku historii”, każdy inny „nieoczekiwany błąd”.
+- Wszystkie wiadomości bota mają wyłączone wzmianki (`allowedMentions`) poza ewentualną wzmianką właściciela. Tekst z zewnątrz nie wywoła `@everyone`.
+
 ### Sprzątanie
 
 - Kod GuildStats (`fetchGuildStatsData`, parser HTML, `buildGuildTabUrl`) i `SOURCE_URL` znikają z `src/`, `.env.example` i testów. Zależność `cheerio` znika, jeśli nic jej nie używa.
-- `.env.example` dostaje `DATA_DIR` i zmienne z GS-02.
+- `.env.example` dostaje `DATA_DIR`, `ALERT_USER_ID` i zmienne z GS-02. `CACHE_TTL_MIN` znika.
 
 ## Kryteria akceptacji
 
@@ -65,7 +91,13 @@ Tabela nie ma wiersza Total, tak jak tabela z GuildStats (zrzuty w `docs/referen
 7. `[unit]` Uszkodzony `history.json` daje błąd zawierający ścieżkę pliku.
 8. `[unit]` Logika wyzwalaczy (osobny moduł, bez Discorda): `!tabela force`, gdy jest dzisiejszy snapshot, nie woła pobierania. Cron dzienny woła je zawsze.
 9. `[e2e]` Lokalny serwer TibiaData plus historia z 31 dni w katalogu tymczasowym, ułożona tak, że przyrosty dają dane wzorca z GS-01: cała ścieżka daje PNG, a wiersze tabeli są równe oczekiwanym w GS-01, kryterium 1.
-10. `[ręcznie]` Po wdrożeniu `!tabela force` wysyła tabelę z „-” w kolumnach 7 i 30 dni (brak historii), a kolejnego dnia o 13:00 cron wysyła tabelę z wypełnionym „Exp yesterday”.
+10. `[ręcznie]` Pierwszego dnia po wdrożeniu `!tabela force` wysyła tabelę z samym nagłówkiem, bo nikt nie ma jeszcze „Exp yesterday”. Kolejnego dnia o 13:00 cron wysyła tabelę z wypełnionym „Exp yesterday” i „-” w kolumnach 7 i 30 dni.
+11. `[unit]` Dwa równoczesne wyzwalacze `ifMissing` bez dzisiejszego snapshotu wywołują pobieranie raz i oba dostają ten sam dzień.
+12. `[unit]` Po pobraniu zakończonym wyczerpaniem limitu kolejne pobranie w ciągu 60 min kończy się błędem o limicie bez zapytania do `dev.tibiadata.com`. Po 60 min zapytania znów idą. Odstęp 1100 ms obowiązuje także między dwoma pobraniami.
+13. `[unit]` Po nieudanym pobraniu komenda w ciągu 15 min nie woła pobierania i dostaje komunikat z liczbą minut do końca przerwy. Cron w tym czasie woła pobieranie.
+14. `[unit]` Cache PNG: obrazek z tego samego `fetchedAt` i trybu jest użyty ponownie, a z innego `fetchedAt` nie.
+15. `[unit]` Komunikat o błędzie: dla błędu `[tibiadata] highscores knights page 1 failed with HTTP 429: request limit exceeded (https://dev.tibiadata.com/...)` z crona dziennego i `ALERT_USER_ID=123` treść to dokładnie `<@123> Nie udało się wysłać dziennej tabeli: wyczerpany limit zapytań TibiaData. Szczegóły w logu.` i nie zawiera `http`. Bez `ALERT_USER_ID` nie ma wzmianki. Pozostałe powody i konteksty przez `test.each`.
+16. `[unit]` Opcje wiadomości mają `allowedMentions` z pustym `parse` i listą `users` zawierającą tylko `ALERT_USER_ID` (albo pustą).
 
 ## Przypadki brzegowe
 
@@ -80,4 +112,4 @@ Tabela nie ma wiersza Total, tak jak tabela z GuildStats (zrzuty w `docs/referen
 
 ## Założenia i otwarte pytania
 
-- Pierwszy dzień z pustą tabelą (sam nagłówek) jest akceptowalny `[do potwierdzenia]`.
+- Pierwszy dzień z pustą tabelą (sam nagłówek) jest akceptowalny (potwierdził właściciel 2026-12-23).

@@ -26,14 +26,14 @@ Bot zapisuje codzienne stany exp w `/app/data/history.json` (zmienna `DATA_DIR`)
 
 ### Pierwsze wdrożenie wersji z TibiaData (GS-02..GS-04)
 
-Kolejność ma znaczenie. Odwrotna kolejność zapisze pierwszą historię w kontenerze bez wolumenu i straci ją przy kolejnym restarcie.
+Wolumen musi istnieć przed pierwszym pobraniem danych, czyli przed cronem o 13:00 albo pierwszym `!tabela force`. Bez niego historia trafi do kontenera i przepadnie przy kolejnym restarcie. Sam nowy obraz niczego nie pobiera, więc push może iść przed krokami na serwerze, jeśli zdążysz z nimi przed 13:00.
 
-1. Na maszynie podmień `/opt/bot/docker-compose.gcp.yml` na wersję z repo (dochodzą `volumes`).
-2. Opcjonalnie dopisz do `/opt/bot/.env` `ALERT_USER_ID=<twoje ID z Discorda>` (wzmianka przy błędach). Usuń `SOURCE_URL` i `CACHE_TTL_MIN`, bo nie są już używane.
-3. `docker compose -f docker-compose.gcp.yml up -d`, żeby utworzyć wolumen.
-4. Push kodu do `main`. Watchtower w ciągu 5 minut uruchomi nowy obraz.
+1. Push kodu do `main`. Watchtower w ciągu 5 minut uruchomi nowy obraz.
+2. Na maszynie podmień `/opt/bot/docker-compose.gcp.yml` na wersję z repo (dochodzą `volumes`).
+3. Opcjonalnie dopisz do `/opt/bot/.env` `ALERT_USER_ID=<twoje ID z Discorda>` (wzmianka przy błędach). Usuń `SOURCE_URL` i `CACHE_TTL_MIN`, bo nie są już używane.
+4. `docker compose -f docker-compose.gcp.yml up -d`. Tworzy wolumen i odtwarza kontener z nim.
 5. Na kanale `!tabela force`. Pierwszego dnia tabela ma sam nagłówek, bo nikt nie ma jeszcze „Exp yesterday”.
-6. Po potwierdzeniu, że GCP działa, **wyłącz homelab** (decyzja z 2026-12-23). Inaczej oba pobierają dane z TibiaData i dublują posty.
+6. Homelab wyłącz, gdy będziesz miał do niego dostęp (decyzja z 2026-12-23). Dopóki działa na starym kodzie, nie wysyła tabel, bo GuildStats go blokuje. Po aktualizacji do nowego kodu dublowałby posty.
 
 ## Homelab
 

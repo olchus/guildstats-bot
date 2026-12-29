@@ -58,7 +58,7 @@ const EXPECTED_MONTHLY = [
 ];
 
 const HTML_ARGS = {
-  title: "GuildStats - Bambiki",
+  title: "Bambiki",
   ts: "Dane z: 2026-12-16 13:00:09 (Europe/Warsaw)",
 };
 

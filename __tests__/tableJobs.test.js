@@ -64,7 +64,7 @@ describe("GS-03 wysyłka tabeli", () => {
 
     expect(render).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: "GuildStats - Bambiki",
+        title: "Bambiki",
         ts: "Dane z: 2026-12-23 13:00:09 (Europe/Warsaw)",
         rows: [
           ["Nick", "Lvl", "Exp yesterday", "Exp 7 days", "Exp 30 days"],
@@ -73,7 +73,7 @@ describe("GS-03 wysyłka tabeli", () => {
       })
     );
     const sent = channel.send.mock.calls[0][0];
-    expect(sent.content).toBe("GuildStats - dane z: 2026-12-23 13:00:09 (Europe/Warsaw)");
+    expect(sent.content).toBe("XPy Bambików - dane z: 2026-12-23 13:00:09 (Europe/Warsaw)");
     expect(sent.files[0].name).toBe("guildstats.png");
     expect(sent.allowedMentions).toEqual({ parse: [], users: [] });
   });
@@ -88,7 +88,7 @@ describe("GS-03 wysyłka tabeli", () => {
     expect(fetchSnapshot).not.toHaveBeenCalled();
     expect(render).toHaveBeenCalledTimes(1);
     expect(channel.send.mock.calls[1][0].content).toBe(
-      "GuildStats - dane z: 2026-12-23 13:00:09 (Europe/Warsaw) (cache 5m)"
+      "XPy Bambików - dane z: 2026-12-23 13:00:09 (Europe/Warsaw) (cache 5m)"
     );
   });
 
@@ -96,7 +96,7 @@ describe("GS-03 wysyłka tabeli", () => {
     seedYesterday();
     await run("monthly", fetchToday());
 
-    expect(render.mock.calls[0][0].title).toBe("GuildStats - Podsumowanie miesiąca (Exp 30 days)");
+    expect(render.mock.calls[0][0].title).toBe("Bambiki - Podsumowanie miesiąca (Exp 30 days)");
     expect(render.mock.calls[0][0].rows[0]).toEqual(["Nick", "Lvl", "Exp 30 days"]);
     const sent = channel.send.mock.calls[0][0];
     expect(sent.content).toBe("Miesięczne podsumowanie XP - 2026-12-23 13:00:09 (Europe/Warsaw)");

@@ -268,7 +268,7 @@ describe("GS-03 K9: cała ścieżka z historią 31 dni daje tabelę wzorca GS-01
     expect(log1.error).not.toHaveBeenCalled();
     expect(ch1.send).toHaveBeenCalledTimes(1);
     const msg1 = ch1.send.mock.calls[0][0];
-    expect(msg1.content).toBe(`GuildStats - dane z: ${TS}`);
+    expect(msg1.content).toBe(`XPy Bambików - dane z: ${TS}`);
     expect(msg1.allowedMentions).toEqual(NO_MENTIONS);
     expect(msg1.files).toHaveLength(1);
     expect(msg1.files[0].name).toBe("guildstats.png");
@@ -276,7 +276,7 @@ describe("GS-03 K9: cała ścieżka z historią 31 dni daje tabelę wzorca GS-01
 
     expect(renders).toHaveLength(1);
     expect(renders[0].rows).toEqual(EXPECTED_DAILY);
-    expect(renders[0].title).toBe("GuildStats - Bambiki");
+    expect(renders[0].title).toBe("Bambiki");
     expect(renders[0].ts).toBe(`Dane z: ${TS}`);
     expect(renders[0].width).toBe(980);
     expect(renders[0].scale).toBe(2);
@@ -310,14 +310,14 @@ describe("GS-03 K9: cała ścieżka z historią 31 dni daje tabelę wzorca GS-01
     expect(requests).toHaveLength(0);
     expect(renders).toHaveLength(1); // bez nowego renderu
     const msg2 = ch2.send.mock.calls[0][0];
-    expect(msg2.content).toBe(`GuildStats - dane z: ${TS} (cache 0s)`);
+    expect(msg2.content).toBe(`XPy Bambików - dane z: ${TS} (cache 0s)`);
     expect(msg2.files[0].attachment.equals(msg1.files[0].attachment)).toBe(true);
 
     // --- 3. !tabela force: dzisiejszy snapshot jest, więc bez pobrania ---
     const ch3 = makeChannel();
     await run("tabelaForce", ch3);
     expect(requests).toHaveLength(0);
-    expect(ch3.send.mock.calls[0][0].content).toBe(`GuildStats - dane z: ${TS} (cache 0s)`);
+    expect(ch3.send.mock.calls[0][0].content).toBe(`XPy Bambików - dane z: ${TS} (cache 0s)`);
 
     // --- 4. !monthly: dzisiejszy snapshot jest, tabela miesięczna ---
     const ch4 = makeChannel();
@@ -330,7 +330,7 @@ describe("GS-03 K9: cała ścieżka z historią 31 dni daje tabelę wzorca GS-01
     savePng(msg4, "gs-03-k9-monthly.png");
     expect(renders).toHaveLength(2);
     expect(renders[1].rows).toEqual(EXPECTED_MONTHLY);
-    expect(renders[1].title).toBe("GuildStats - Podsumowanie miesi\u0105ca (Exp 30 days)");
+    expect(renders[1].title).toBe("Bambiki - Podsumowanie miesi\u0105ca (Exp 30 days)");
     expect(renders[1].ts).toBe(`Dane z: ${TS}`);
 
     // --- 5. „restart procesu”: czysty stan modułów, historia tylko z pliku ---
@@ -341,7 +341,7 @@ describe("GS-03 K9: cała ścieżka z historią 31 dni daje tabelę wzorca GS-01
     expect(requests).toHaveLength(0);
     const msg5 = ch5.send.mock.calls[0][0];
     // „Dane z” to fetchedAt snapshotu, nie chwila renderu; bez dopisku cache.
-    expect(msg5.content).toBe(`GuildStats - dane z: ${TS}`);
+    expect(msg5.content).toBe(`XPy Bambików - dane z: ${TS}`);
     expect(renders).toHaveLength(3);
     expect(renders[2].rows).toEqual(EXPECTED_DAILY);
     expect(renders[2].ts).toBe(`Dane z: ${TS}`);
@@ -385,7 +385,7 @@ describe("GS-03: pierwszy dzień i pusta historia", () => {
     expect(log.error).not.toHaveBeenCalled();
     expect(devRequests()).toHaveLength(2);
     const msg = ch.send.mock.calls[0][0];
-    expect(msg.content).toBe(`GuildStats - dane z: ${TS}`);
+    expect(msg.content).toBe(`XPy Bambików - dane z: ${TS}`);
     savePng(msg, "gs-03-first-day.png");
     expect(renders[0].rows).toEqual([["Nick", "Lvl", "Exp yesterday", "Exp 7 days", "Exp 30 days"]]);
 
@@ -409,7 +409,7 @@ describe("GS-03: pierwszy dzień i pusta historia", () => {
     const ch2 = makeChannel();
     await run("dailyCron", ch2);
     const msg2 = ch2.send.mock.calls[0][0];
-    expect(msg2.content).toBe("GuildStats - dane z: 2026-12-17 13:00:09 (Europe/Warsaw)");
+    expect(msg2.content).toBe("XPy Bambików - dane z: 2026-12-17 13:00:09 (Europe/Warsaw)");
     savePng(msg2, "gs-03-second-day.png");
     expect(renders[1].rows).toEqual([
       ["Nick", "Lvl", "Exp yesterday", "Exp 7 days", "Exp 30 days"],
@@ -472,7 +472,7 @@ describe("GS-03: niedostępne TibiaData", () => {
     const ch3 = makeChannel();
     await run("dailyCron", ch3);
     expect(devRequests()).toHaveLength(2);
-    expect(ch3.send.mock.calls[0][0].content).toBe("GuildStats - dane z: 2026-12-16 14:01:09 (Europe/Warsaw)");
+    expect(ch3.send.mock.calls[0][0].content).toBe("XPy Bambików - dane z: 2026-12-16 14:01:09 (Europe/Warsaw)");
   });
 
   test("przerwa 15 min po błędzie dla komend; cron jej nie przestrzega", async () => {
@@ -516,7 +516,7 @@ describe("GS-03: niedostępne TibiaData", () => {
     const log5 = await run("dailyCron", ch5);
     expect(log5.error).not.toHaveBeenCalled();
     expect(devRequests()).toHaveLength(2);
-    expect(ch5.send.mock.calls[0][0].content).toBe("GuildStats - dane z: 2026-12-16 13:05:09 (Europe/Warsaw)");
+    expect(ch5.send.mock.calls[0][0].content).toBe("XPy Bambików - dane z: 2026-12-16 13:05:09 (Europe/Warsaw)");
   });
 
   test("16 min po błędzie komenda znów pobiera", async () => {

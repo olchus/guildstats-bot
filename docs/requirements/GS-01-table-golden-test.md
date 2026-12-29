@@ -42,7 +42,7 @@ Dziewięć wierszy ze zrzutu z 2026-12-16 (nick, lvl, wczoraj, 7 dni, 30 dni), p
 
 1. `[unit]` Z danych wzorca tabela dzienna to dokładnie nagłówek `["Nick", "Lvl", "Exp yesterday", "Exp 7 days", "Exp 30 days"]` i 9 wierszy w kolejności i formacie ze zrzutu z 2026-12-16, od `["🥇 Cher Panda", "1,428", "+97,517,901", "-34,756,262", "+338,630,615"]` do `["Delix Cane", "511", "+199,952", "+20,318,397", "+65,049,225"]`. Bez wiersza Total, bez „Zero Wczoraj” i „Bez Danych”.
 2. `[unit]` Z tych samych danych tabela miesięczna to nagłówek `["Nick", "Lvl", "Exp 30 days"]` i 9 wierszy malejąco po 30 dniach: `["🥇 Cher Panda", "1,428", "+338,630,615"]`, `["🥈 Jestem Ryba Lesna", "775", "+281,458,979"]`, `["🥉 Graudenz", "751", "+204,166,582"]`, dalej Maryla Manson, Ancia Meria, Joldrikya Zarobas, Vastik, Deader Angel, Delix Cane.
-3. `[unit]` HTML z `buildHtml` dla tabeli z kryterium 1 i tytułu „GuildStats - Bambiki” jest równy zapisanemu wzorcowi (plik w `__tests__/fixtures/`). Wzorzec powstaje z obecnego kodu, przed jakąkolwiek zmianą źródła danych.
+3. `[unit]` HTML z `buildHtml` dla tabeli z kryterium 1 i tytułu „Bambiki” jest równy zapisanemu wzorcowi (plik w `__tests__/fixtures/`). Wzorzec powstaje z obecnego kodu, przed jakąkolwiek zmianą źródła danych.
 4. `[unit]` W HTML `+97,517,901` jest w `<span class="pos">`, `-34,756,262` w `<span class="neg">`, żaden wiersz nie ma `class="total"`, a nick `<b>X</b>` jest zapisany jako `&lt;b&gt;X&lt;/b&gt;`.
 5. `[unit]` Ujemny exp wczoraj (np. -50) daje `☠️` przed medalem lub nickiem w tabeli dziennej, a w miesięcznej nie.
 6. `[unit]` Wszystkie dotychczasowe testy przechodzą bez zmian w oczekiwanych wartościach.

@@ -94,7 +94,7 @@ async function prepareTable({ trigger, config, fetchSnapshot = defaultFetchSnaps
   const pngBuffer = await renderOnce(renderKey, () =>
     render({
       rows,
-      title: mode === "monthly" ? "GuildStats - Podsumowanie miesi\u0105ca (Exp 30 days)" : "GuildStats - Bambiki",
+      title: mode === "monthly" ? "Bambiki - Podsumowanie miesi\u0105ca (Exp 30 days)" : "Bambiki",
       ts: `Dane z: ${ts}`,
       width: config.pngWidth,
       scale: config.pngScale,
@@ -116,7 +116,7 @@ function tableMessage({ pngBuffer, fetchedAt, cached, mode }, config, now) {
   }
   const cachedNote = cached ? ` (cache ${cache.ageText(mode, now)})` : "";
   return {
-    content: `GuildStats - dane z: ${ts}${cachedNote}`,
+    content: `XPy Bambików - dane z: ${ts}${cachedNote}`,
     files: [new AttachmentBuilder(pngBuffer, { name: "guildstats.png" })],
   };
 }

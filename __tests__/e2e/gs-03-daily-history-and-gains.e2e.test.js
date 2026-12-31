@@ -392,7 +392,7 @@ describe("GS-03: pierwszy dzień i pusta historia", () => {
     const saved = JSON.parse(fs.readFileSync(historyPath(), "utf8"));
     expect(Object.keys(saved.days)).toEqual([TODAY]);
 
-    // Następnego dnia o 13:00 cron: wypełnione Exp yesterday, „-” w 7 i 30 dniach.
+    // Następnego dnia o 13:00 cron: wypełnione Exp yesterday, a 7 i 30 dni od jedynego znanego dnia (GS-06).
     resetModules();
     jest.setSystemTime(new Date("2026-12-17T12:00:09Z"));
     const grown = GOLDEN_MEMBERS.map((m) => ({ ...m }));
@@ -413,8 +413,8 @@ describe("GS-03: pierwszy dzień i pusta historia", () => {
     savePng(msg2, "gs-03-second-day.png");
     expect(renders[1].rows).toEqual([
       ["Nick", "Lvl", "Exp yesterday", "Exp 7 days", "Exp 30 days"],
-      ["\u{1F947} Graudenz", "751", "+2,500,000", "-", "-"],
-      ["\u{1F948} Vastik", "700", "+1,500", "-", "-"],
+      ["\u{1F947} Graudenz", "751", "+2,500,000", "+2,500,000", "+2,500,000"],
+      ["\u{1F948} Vastik", "700", "+1,500", "+1,500", "+1,500"],
     ]);
   });
 });

@@ -26,10 +26,10 @@ TibiaData podaje tylko bieżący exp. Kolumny „Exp yesterday”, „Exp 7 days
 Dla członka z dzisiejszego snapshotu (dzień D):
 
 - `expDaily` = exp(D) − exp(D−1)
-- `expWeekly` = exp(D) − exp(D−7)
-- `expMonthly` = exp(D) − exp(D−30)
+- `expWeekly` = exp(D) − exp(D−7), a bez tego stanu od najstarszego znanego w oknie (GS-06)
+- `expMonthly` = exp(D) − exp(D−30), a bez tego stanu od najstarszego znanego w oknie (GS-06)
 
-Jeśli brakuje snapshotu z danego dnia, członka w nim albo któregoś exp (`null`), przyrost to `null` i tabela pokazuje „-”. Członka szukamy po nicku bez rozróżniania wielkości liter. `level` pochodzi z dzisiejszego snapshotu.
+Jeśli brakuje dzisiejszego exp albo stanu do porównania (dla `expDaily` dokładnie z D−1), przyrost to `null` i tabela pokazuje „-”. Członka szukamy po nicku bez rozróżniania wielkości liter. `level` pochodzi z dzisiejszego snapshotu.
 
 ### Bez wiersza Total
 
@@ -83,15 +83,15 @@ Doprecyzowane po recenzji kodu i audycie (2026-12-23):
 ## Kryteria akceptacji
 
 1. `[unit]` Mając snapshoty z 2026-12-23 (A: 1 000 000), 2026-12-22 (A: 990 000), 2026-12-16 (A: 900 000), 2026-11-23 (A: 500 000), wtedy A ma `expDaily` 10 000, `expWeekly` 100 000, `expMonthly` 500 000.
-2. `[unit]` Gdy brakuje snapshotu z 2026-12-16, A ma `expWeekly` `null`, a pozostałe przyrosty bez zmian.
-3. `[unit]` Członek z `exp: null` dziś albo w dniu porównania ma w tej kolumnie `null`.
+2. `[unit]` Gdy brakuje snapshotu z 2026-12-16, A ma `expWeekly` 10 000 (od 2026-12-22, zmiana GS-06), a pozostałe przyrosty bez zmian.
+3. `[unit]` Członek z `exp: null` dziś ma same `null`, a z `exp: null` wczoraj `expDaily` `null` (7 i 30 dni: GS-06).
 4. `[unit]` Członkowie A (wczoraj +100, 30 dni +1 000), B (wczoraj 0, 30 dni +500), C (wszystko `null`): w tabeli dziennej i miesięcznej jest tylko A. Żaden wiersz nie nazywa się „Total”.
 5. `[unit]` Zapis 36. dnia usuwa najstarszy wpis. Plik ma 35 dat.
 6. `[unit]` Drugi zapis z tego samego dnia nadpisuje pierwszy. Data liczona w `Europe/Warsaw`: snapshot z 2026-12-23 23:30 UTC trafia pod 2026-12-24.
 7. `[unit]` Uszkodzony `history.json` daje błąd zawierający ścieżkę pliku.
 8. `[unit]` Logika wyzwalaczy (osobny moduł, bez Discorda): `!tabela force`, gdy jest dzisiejszy snapshot, nie woła pobierania. Cron dzienny woła je zawsze.
 9. `[e2e]` Lokalny serwer TibiaData plus historia z 31 dni w katalogu tymczasowym, ułożona tak, że przyrosty dają dane wzorca z GS-01: cała ścieżka daje PNG, a wiersze tabeli są równe oczekiwanym w GS-01, kryterium 1.
-10. `[ręcznie]` Pierwszego dnia po wdrożeniu `!tabela force` wysyła tabelę z samym nagłówkiem, bo nikt nie ma jeszcze „Exp yesterday”. Kolejnego dnia o 13:00 cron wysyła tabelę z wypełnionym „Exp yesterday” i „-” w kolumnach 7 i 30 dni.
+10. `[ręcznie]` Pierwszego dnia po wdrożeniu `!tabela force` wysyła tabelę z samym nagłówkiem, bo nikt nie ma jeszcze „Exp yesterday”. Kolejnego dnia o 13:00 cron wysyła tabelę z wypełnionym „Exp yesterday” i tą samą wartością w kolumnach 7 i 30 dni (zmiana GS-06, wcześniej „-”).
 11. `[unit]` Dwa równoczesne wyzwalacze `ifMissing` bez dzisiejszego snapshotu wywołują pobieranie raz i oba dostają ten sam dzień.
 12. `[unit]` Po pobraniu zakończonym wyczerpaniem limitu kolejne pobranie w ciągu 60 min kończy się błędem o limicie bez zapytania do `dev.tibiadata.com`. Po 60 min zapytania znów idą. Odstęp 1100 ms obowiązuje także między dwoma pobraniami.
 13. `[unit]` Po nieudanym pobraniu komenda w ciągu 15 min nie woła pobierania i dostaje komunikat z liczbą minut do końca przerwy. Cron w tym czasie woła pobieranie.

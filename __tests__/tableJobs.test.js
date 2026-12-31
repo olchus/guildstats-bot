@@ -68,7 +68,7 @@ describe("GS-03 wysyłka tabeli", () => {
         ts: "Dane z: 2026-12-23 13:00:09 (Europe/Warsaw)",
         rows: [
           ["Nick", "Lvl", "Exp yesterday", "Exp 7 days", "Exp 30 days"],
-          ["\u{1F947} A", "500", "+500", "-", "-"],
+          ["\u{1F947} A", "500", "+500", "+500", "+500"],
         ],
       })
     );

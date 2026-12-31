@@ -91,15 +91,27 @@ function gain(todayExp, pastExp) {
   return todayExp - pastExp;
 }
 
+// GS-06: dla każdego nicku exp z najstarszego dnia od D-`windowDays` do D-1, w którym go znamy.
+function oldestExpByName(history, dayKey, windowDays) {
+  const oldest = new Map();
+  for (let back = windowDays; back >= 1; back -= 1) {
+    for (const [name, exp] of expByName(history.days[shiftDayKey(dayKey, -back)])) {
+      if (!oldest.has(name) && Number.isFinite(exp)) oldest.set(name, exp);
+    }
+  }
+  return oldest;
+}
+
 // Wpisy do tabeli dla członków ze snapshotu z dnia `dayKey`.
+// „Wczoraj” wymaga stanu dokładnie z D-1, a 7 i 30 dni liczą się też z niepełnego okna.
 function computeEntries(history, dayKey) {
   const today = history.days[dayKey];
   if (!today) return [];
 
   const past = {
     daily: expByName(history.days[shiftDayKey(dayKey, -1)]),
-    weekly: expByName(history.days[shiftDayKey(dayKey, -7)]),
-    monthly: expByName(history.days[shiftDayKey(dayKey, -30)]),
+    weekly: oldestExpByName(history, dayKey, 7),
+    monthly: oldestExpByName(history, dayKey, 30),
   };
 
   return today.members.map((member) => {

@@ -6,7 +6,7 @@ Bot przechodzi na TibiaData API i całkowicie rezygnuje z GuildStats. Wygląd i 
 
 - Członkowie gildii i ich poziomy: `https://api.tibiadata.com/v4/guild/bambiki`.
 - Exp: highscores z filtrem profesji, pobierane z `https://dev.tibiadata.com/v4/highscores/Bona/experience/<profesja>/<strona>`. Na publicznym `api.tibiadata.com` filtr profesji jest wyłączony (HTTP 400, „restriction mode” od 2024-07). Dostęp przez `dev.tibiadata.com` zaproponował autor TibiaData.
-- Ranking podaje tylko bieżący exp. Przyrosty (wczoraj, 7 dni, 30 dni) bot liczy sam z codziennie zapisywanych stanów, więc po starcie kolumny 7 i 30 dni przez pierwsze dni pokazują „-”.
+- Ranking podaje tylko bieżący exp. Przyrosty (wczoraj, 7 dni, 30 dni) bot liczy sam z codziennie zapisywanych stanów, a gdy historia danej osoby jest krótsza niż 7 lub 30 dni, liczy od jej najstarszego znanego stanu w tym oknie (GS-06).
 - „Exp 30 days” i podsumowanie miesiąca to 30 dni kroczących, nie miesiąc kalendarzowy.
 - Osoby z zerowym expem wczoraj są pomijane w obu tabelach. To celowe.
 

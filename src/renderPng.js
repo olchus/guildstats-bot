@@ -86,10 +86,25 @@ function buildHtml({ title, ts, rows }) {
 </html>`;
 }
 
+// Serwer ma 1 GB RAM: 2027-01-01 wczytanie tabeli nie zmieściło się w 30 s (domyślny limit puppeteera).
+const RENDER_TIMEOUT_MS = 90 * 1000;
+const RENDER_ATTEMPTS = 2;
+
 /**
- * Renderuje PNG z tabeli
+ * Renderuje PNG z tabeli. Po przekroczeniu czasu próbuje raz jeszcze w nowej przeglądarce.
  */
-async function renderPng({
+async function renderPng(options) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await renderOnce(options);
+    } catch (error) {
+      if (error?.name !== "TimeoutError" || attempt >= RENDER_ATTEMPTS) throw error;
+      console.warn(`[render] Próba ${attempt} przekroczyła czas, ponawiam: ${error.message}`);
+    }
+  }
+}
+
+async function renderOnce({
   rows,
   title,
   ts,
@@ -101,6 +116,7 @@ async function renderPng({
 
   const browser = await puppeteer.launch({
     executablePath,
+    timeout: RENDER_TIMEOUT_MS,
     args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
   });
 
@@ -113,7 +129,8 @@ async function renderPng({
       deviceScaleFactor: scale,
     });
 
-    await page.setContent(html, { waitUntil: "networkidle0" });
+    // HTML ma wszystko w środku i niczego nie pobiera, więc nie czekamy na ciszę w sieci.
+    await page.setContent(html, { waitUntil: "load", timeout: RENDER_TIMEOUT_MS });
 
     // Dopasuj wysokość do contentu
     const bodyHandle = await page.$("body");

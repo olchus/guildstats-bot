@@ -8,6 +8,8 @@ Opis na podstawie plików w repo. Stanu serwerów nie sprawdzano.
 2. Workflow buduje obraz i publikuje `ghcr.io/olchus/guildstats-bot` z tagami `latest` i SHA commita. Nie uruchamia testów.
 3. Watchtower na maszynie co 5 minut sprawdza `latest` i sam restartuje bota.
 
+Watchtower potrzebuje `DOCKER_API_VERSION=1.44` w pliku compose. Bez tego Docker 29 odrzuca go błędem `client version 1.25 is too old`, kontener restartuje się w kółko, a bot zostaje na starej wersji (tak było do 2027-01-01). Ręczna aktualizacja: `docker compose -f docker-compose.gcp.yml pull bot`, potem `up -d bot`.
+
 Zmiany, które nie dotyczą działania bota (np. dokumentacja), commituj z `[skip ci]` w treści. Push nie przebuduje wtedy obrazu i nie zrestartuje bota.
 
 Pliki na maszynie: `/opt/bot/docker-compose.gcp.yml` i `.env`. Zmiana pliku compose w repo nie trafia tam automatycznie.

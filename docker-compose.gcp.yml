@@ -28,6 +28,8 @@ services:
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - DOCKER_API_VERSION=1.44                  # bez tego Watchtower używa API 1.25, które Docker 29 odrzuca
     command: --label-enable --cleanup --interval 300   # co 5 min; --cleanup czyści stare obrazy
 
 volumes:

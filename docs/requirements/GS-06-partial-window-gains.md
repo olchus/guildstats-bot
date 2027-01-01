@@ -1,6 +1,6 @@
 # GS-06: Exp 7 i 30 dni z niepełnej historii
 
-**Status:** Sprawdzone E2E
+**Status:** Potwierdzone na Discordzie (2027-01-01)
 
 ## Po co
 
